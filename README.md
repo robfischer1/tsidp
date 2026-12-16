@@ -184,6 +184,7 @@ The `tsidp-server` is configured by several command-line flags:
 | `-hostname <hostname>`         | hostname on tailnet. Will become `<hostname>.your-tailnet.ts.net`                                  | `idp`    |
 | `-port <port>`                 | Port to listen on                                                                                  | `443`    |
 | `-local-port <port>`           | Listen on `localhost:<port>`. Useful for testing                                                   | disabled |
+| `-backchannel-addr <addr>`     | Also serve discovery, JWKS, token, introspect and userinfo on `host:port`, outside the tailnet     | disabled |
 | `-use-local-tailscaled`        | Use local tailscaled instead of tsnet                                                              | `false`  |
 | `-funnel`                      | Use Tailscale Funnel to make tsidp available on the public internet so it works with SaaS products | disabled |
 | `-enable-sts`                  | Enable OAuth token exchange using RFC 8693                                                         | disabled |
@@ -227,6 +228,7 @@ The Docker image exposes the CLI flags through environment variables. If omitted
 | `TS_HOSTNAME=<hostname>` _\*note prefix_ | `-hostname <hostname>`     |
 | `TSIDP_PORT=<port>`                      | `-port <port>`             |
 | `TSIDP_LOCAL_PORT=<local-port>`          | `-local-port <local-port>` |
+| `TSIDP_BACKCHANNEL_ADDR=<addr>`          | `-backchannel-addr <addr>` |
 | `TSIDP_USE_LOCAL_TAILSCALED=1`           | `-use-local-tailscaled`    |
 | `TSIDP_USE_FUNNEL=1`                     | `-funnel`                  |
 | `TSIDP_ENABLE_STS=1`                     | `-enable-sts`              |

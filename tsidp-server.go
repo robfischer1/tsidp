@@ -40,6 +40,7 @@ import (
 var (
 	flagPort               = flag.Int("port", envIntOr("TSIDP_PORT", 443), "port to listen on")
 	flagLocalPort          = flag.Int("local-port", envIntOr("TSIDP_LOCAL_PORT", -1), "allow requests from localhost")
+	flagBackChannelAddr    = flag.String("backchannel-addr", envknob.String("TSIDP_BACKCHANNEL_ADDR"), "also serve the back-channel endpoints (discovery, jwks, token, introspect, userinfo) on this host:port outside the tailnet; empty means off")
 	flagUseLocalTailscaled = flag.Bool("use-local-tailscaled", envknob.Bool("TSIDP_USE_LOCAL_TAILSCALED"), "use local tailscaled instead of tsnet")
 	flagFunnel             = flag.Bool("funnel", envknob.Bool("TSIDP_USE_FUNNEL"), "use Tailscale Funnel to make tsidp available on the public internet")
 	flagHostname           = flag.String("hostname", cmp.Or(envknob.String("TS_HOSTNAME"), "idp"), "tsnet hostname to use instead of idp")
@@ -257,6 +258,15 @@ func main() {
 			os.Exit(1)
 		}
 		lns = append(lns, ln)
+	}
+
+	if *flagBackChannelAddr != "" {
+		addr, err := srv.ServeBackChannel(ctx, *flagBackChannelAddr)
+		if err != nil {
+			slog.Error("failed to serve the back channel", slog.Any("error", err))
+			os.Exit(1)
+		}
+		slog.Info("Also serving the back channel", slog.String("addr", addr.String()))
 	}
 
 	// Start token cleanup routine

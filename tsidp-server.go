@@ -31,6 +31,7 @@ import (
 	"tailscale.com/hostinfo"
 	"tailscale.com/ipn"
 	"tailscale.com/ipn/ipnstate"
+	"tailscale.com/net/netns"
 
 	"tailscale.com/tsnet"
 	"tailscale.com/version"
@@ -152,6 +153,10 @@ func main() {
 		defer cleanup()
 	} else {
 		hostinfo.SetApp("tsidp")
+		// tsnet uses userspace networking and installs no routes, so its
+		// dials have no tailnet route to avoid. tailscaled makes the same
+		// call in userspace-networking mode.
+		netns.SetEnabled(false)
 		ts := &tsnet.Server{
 			Hostname: *flagHostname,
 			Dir:      *flagDir,
